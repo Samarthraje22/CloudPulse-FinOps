@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 
@@ -27,6 +28,7 @@ class TestDeploymentAndBundleGate:
         assert build["src"] == "app/main.py"
         assert build["use"] == "@vercel/python"
         assert build["config"]["maxDuration"] == 60
+        assert build["config"]["includeFiles"] == ["static/**", "engine/**"]
 
         assert {"src": "/(.*)", "dest": "app/main.py"} in cfg["routes"]
 
@@ -49,10 +51,71 @@ class TestDeploymentAndBundleGate:
         resolved = resolve_audit_db_path()
         assert resolved == Path("/tmp/cloudpulse_audit.db")
 
-        # Verify default (non-VERCEL) resolves locally
+        # Verify default (non-VERCEL) resolves locally when cwd is writable
         monkeypatch.delenv("VERCEL", raising=False)
+        monkeypatch.delenv("VERCEL_ENV", raising=False)
         assert resolve_audit_db_path() == Path("cloudpulse_audit.db")
         assert resolve_audit_db_path(tmp_path / "custom.db") == tmp_path / "custom.db"
+
+        # Verify VERCEL_ENV and read-only cwd both resolve to /tmp/cloudpulse_audit.db
+        monkeypatch.setenv("VERCEL_ENV", "production")
+        assert resolve_audit_db_path() == Path("/tmp/cloudpulse_audit.db")
+
+        monkeypatch.delenv("VERCEL_ENV", raising=False)
+        orig_access = os.access
+        monkeypatch.setattr(
+            os,
+            "access",
+            lambda p, m: False if str(p) == "." else orig_access(p, m),
+        )
+        assert resolve_audit_db_path() == Path("/tmp/cloudpulse_audit.db")
+
+    def test_vercel_production_readonly_endpoints_return_200(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("VERCEL_ENV", "production")
+        orig_access = os.access
+        monkeypatch.setattr(
+            os,
+            "access",
+            lambda p, m: False if str(p) == "." else orig_access(p, m),
+        )
+
+        tmp_db = Path("/tmp/cloudpulse_audit.db")
+        existed_before = tmp_db.exists()
+        previous = getattr(app.state, "audit_db_path", None)
+        app.state.audit_db_path = None
+        root_db = ROOT_DIR / "cloudpulse_audit.db"
+        root_existed_before = root_db.exists()
+
+        try:
+            with TestClient(app) as client:
+                r_root = client.get("/")
+                assert r_root.status_code == 200
+                assert "CloudPulse FinOps" in r_root.text
+
+                r_health = client.get("/health")
+                assert r_health.status_code == 200
+                assert r_health.json()["status"] == "ok"
+
+                r_analyze = client.post("/v1/analyze", json={"preset": "enterprise_saas"})
+                assert r_analyze.status_code == 200
+                rec_ids = [r["rec_id"] for r in r_analyze.json()["recommendations"]]
+
+                r_sim = client.post(
+                    "/v1/simulate",
+                    json={"preset": "enterprise_saas", "selected_rec_ids": rec_ids[:2]},
+                )
+                assert r_sim.status_code == 200
+                assert r_sim.json()["audit_integrity"]["chain_valid"] is True
+
+            assert tmp_db.exists()
+            if not root_existed_before:
+                assert not root_db.exists()
+        finally:
+            app.state.audit_db_path = previous
+            if not existed_before and tmp_db.exists():
+                tmp_db.unlink()
 
 
 class TestEndToEndLatency:

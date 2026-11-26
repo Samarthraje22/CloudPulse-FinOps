@@ -56,16 +56,17 @@ class AuditLogSnapshot:
 
 
 def resolve_audit_db_path(db_path: str | Path | None = None) -> Path:
-    """Resolve SQLite database path, using ``/tmp`` on Vercel serverless."""
+    """Resolve SQLite database path, using ``/tmp`` on Vercel or read-only filesystems."""
     if db_path is not None:
         return Path(db_path)
-    if os.getenv("VERCEL"):
+    if os.getenv("VERCEL") or os.getenv("VERCEL_ENV") or not os.access(".", os.W_OK):
         return Path("/tmp/cloudpulse_audit.db")
     return Path("cloudpulse_audit.db")
 
 
 def _connect(db_path: Path) -> sqlite3.Connection:
-    db_path.parent.mkdir(parents=True, exist_ok=True)
+    if not db_path.parent.exists():
+        db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA synchronous=NORMAL")

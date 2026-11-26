@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-import math
+import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -13,6 +13,10 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
 from engine.anomaly import ROBUST_SIGMA_FACTOR, analyze_spend_anomalies
 from engine.audit import get_audit_log, record_simulation_audit, verify_audit_chain
@@ -26,7 +30,6 @@ from engine.telemetry import (
     parse_cur_csv,
 )
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
 INDEX_HTML_PATH = STATIC_DIR / "index.html"
 
@@ -70,8 +73,11 @@ app = FastAPI(
 )
 app.state.audit_db_path = None
 
-if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+if STATIC_DIR.is_dir():
+    try:
+        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    except RuntimeError:
+        pass
 
 
 class SimulateRequest(BaseModel):
