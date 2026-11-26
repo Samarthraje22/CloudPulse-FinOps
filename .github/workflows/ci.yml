@@ -1,0 +1,43 @@
+name: CloudPulse FinOps CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Enforce lightweight serverless dependency gate (< 45 MB)
+        run: |
+          python - <<'EOF'
+          from pathlib import Path
+          forbidden = {"torch", "scipy", "pandas", "scikit-learn", "sklearn", "tensorflow", "matplotlib"}
+          reqs = [
+              line.strip().lower()
+              for line in Path("requirements.txt").read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.strip().startswith("#")
+          ]
+          found = [r for r in reqs if any(pkg in r for pkg in forbidden)]
+          assert not found, f"Heavy ML dependencies forbidden in Vercel requirements.txt: {found}"
+          print("Serverless dependency gate passed:", reqs)
+          EOF
+
+      - name: Install development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run pytest regression suite
+        run: pytest -v

@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudPulse FinOps | Multi-Cloud Spend & Optimization Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --indigo: #4F46E5;
+      --indigo-soft: #EEF2FF;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --rose: #E11D48;
+      --rose-soft: #FFF1F2;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus {
+      position: fixed;
+      inset-block-start: 12px;
+      inset-inline-start: 12px;
+      z-index: 100;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--indigo);
+      color: #FFFFFF;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    :where(a:any-link, button, input, select):focus-visible {
+      outline: 2px solid var(--indigo);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      max-inline-size: 1360px;
+      margin-inline: auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      gap: 20px;
+    }
+
+    /* Top Header & Scenario Bar */
+    .topbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      inline-size: 36px;
+      block-size: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--indigo), #6366F1);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scenario-btn {
+      min-block-size: 36px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .scenario-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .scenario-btn[aria-pressed="true"] {
+      background: var(--indigo-soft);
+      border-color: var(--indigo);
+      color: var(--indigo);
+      font-weight: 600;
+    }
+
+    .upload-label {
+      min-block-size: 36px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .upload-label:hover {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    .pill-emerald {
+      background: var(--emerald-soft);
+      border-color: #A7F3D0;
+      color: var(--emerald);
+    }
+
+    .pill-rose {
+      background: var(--rose-soft);
+      border-color: #FECDD3;
+      color: var(--rose);
+    }
+
+    .pill-indigo {
+      background: var(--indigo-soft);
+      border-color: #C7D2FE;
+      color: var(--indigo);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 4 KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-xs);
+      display: grid;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .kpi-value.emerald {
+      color: var(--emerald);
+    }
+
+    .kpi-value.rose {
+      color: var(--rose);
+    }
+
+    .kpi-value.indigo {
+      color: var(--indigo);
+    }
+
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Chart Card */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-xs);
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .panel-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      inline-size: 12px;
+      block-size: 3px;
+      border-radius: 2px;
+    }
+
+    .swatch-band {
+      inline-size: 12px;
+      block-size: 10px;
+      border-radius: 2px;
+      background: rgba(79, 70, 229, 0.14);
+      border: 1px solid rgba(79, 70, 229, 0.35);
+    }
+
+    .swatch-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--rose);
+    }
+
+    .chart-figure {
+      margin: 0;
+      position: relative;
+    }
+
+    .chart-stage {
+      position: relative;
+      inline-size: 100%;
+      block-size: 320px;
+    }
+
+    canvas#spend-chart {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      cursor: crosshair;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 10;
+      min-inline-size: 210px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #F8FAFC;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+      display: none;
+    }
+
+    .chart-tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-block-start: 3px;
+    }
+
+    /* Anomaly Diagnostics Strip */
+    .anomaly-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .anomaly-alert {
+      border: 1px solid #FECDD3;
+      background: var(--rose-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .anomaly-alert-title {
+      font-weight: 600;
+      color: #9F1239;
+      font-size: 13px;
+    }
+
+    .anomaly-alert-desc {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #881337;
+    }
+
+    /* Action Table */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      min-block-size: 32px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(480px, 70vh);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      container-type: inline-size;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--bg-subtle);
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-block-end: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 12px;
+      border-block-end: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-primary);
+    }
+
+    tbody tr:last-child td,
+    tbody tr:last-child th {
+      border-block-end: none;
+    }
+
+    tbody tr:hover {
+      background: #F8FAFC;
+    }
+
+    tbody tr.row-inactive {
+      opacity: 0.56;
+    }
+
+    .num-col {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .cat-zombie {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .cat-downsize {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    .cat-commit {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .rec-checkbox {
+      inline-size: 18px;
+      block-size: 18px;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    /* Audit Panel */
+    .audit-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .audit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #FCFDFE;
+      font-size: 12px;
+    }
+
+    .hash-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .error-banner {
+      border: 1px solid #FECDD3;
+      background: var(--rose-soft);
+      color: #9F1239;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      display: none;
+    }
+
+    @container (width < 680px) {
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+      thead {
+        display: none;
+      }
+      tr {
+        margin-block-end: 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px;
+      }
+      td {
+        border-block-end: none;
+        padding: 4px 6px;
+      }
+      .num-col {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to FinOps console</a>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CP</div>
+        <div>
+          <h1>CloudPulse FinOps</h1>
+          <p class="brand-subtitle">Multi-Cloud Anomaly Detection, Right-Sizing &amp; Commitment Engine</p>
+        </div>
+      </div>
+
+      <nav class="scenario-bar" aria-label="Telemetry scenarios and upload">
+        <button type="button" class="scenario-btn" data-preset="enterprise_saas" aria-pressed="true">Enterprise SaaS</button>
+        <button type="button" class="scenario-btn" data-preset="runaway_spike" aria-pressed="false">Runaway Spike Incident</button>
+        <button type="button" class="scenario-btn" data-preset="ml_training_cluster" aria-pressed="false">ML Training Cluster</button>
+        <label for="csv-upload-input" class="upload-label">
+          <span>Upload .CSV</span>
+          <input id="csv-upload-input" type="file" accept=".csv,text/csv" class="visually-hidden">
+        </label>
+      </nav>
+    </header>
+
+    <div id="error-banner" class="error-banner" role="alert"></div>
+
+    <div class="status-strip">
+      <div class="status-pills">
+        <span id="source-pill" class="pill pill-indigo">Source: preset:enterprise_saas</span>
+        <span id="fleet-pill" class="pill mono">12 resources · 720 hours</span>
+        <span id="sla-pill" class="pill pill-emerald mono">SLA Headroom: 91.5 / 100</span>
+      </div>
+      <div id="forecast-pill" class="pill mono">30d Projection: —</div>
+    </div>
+
+    <main id="main-content" tabindex="-1">
+      <section aria-label="Key Financial Performance Indicators" class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-label">Current Monthly Run-Rate</div>
+          <div id="kpi-current" class="kpi-value">$0.00</div>
+          <div class="kpi-meta">
+            <span>30-day normalized baseline</span>
+            <span id="kpi-current-hourly" class="mono">$0.00/hr</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Optimized Run-Rate</div>
+          <div id="kpi-optimized" class="kpi-value indigo">$0.00</div>
+          <div class="kpi-meta">
+            <span>Post-action simulated spend</span>
+            <span id="kpi-sla-inline" class="mono">SLA 100/100</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Projected Annual Savings</div>
+          <div id="kpi-annual-savings" class="kpi-value emerald">$0.00</div>
+          <div class="kpi-meta">
+            <span id="kpi-monthly-savings" class="mono">+$0.00/mo</span>
+            <span id="kpi-savings-pct" class="pill pill-emerald mono">0.0%</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Active Spend Anomalies</div>
+          <div id="kpi-anomalies" class="kpi-value">0 Critical</div>
+          <div class="kpi-meta">
+            <span>168h MAD Z-Score &gt; 3.5</span>
+            <span id="kpi-anomaly-excess" class="mono">+$0.00 excess</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel" style="margin-block-start: 20px;" aria-labelledby="chart-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="chart-heading" class="panel-title">Hourly Spend &amp; Anomaly Timeline</h2>
+            <p class="panel-subtitle">720-hour seasonal decomposition, 95% confidence band, optimized overlay, and MAD spike isolation</p>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span class="legend-item"><span class="swatch-band"></span>95% Forecast Band</span>
+            <span class="legend-item"><span class="swatch" style="background:#4F46E5;"></span>Actual / Baseline</span>
+            <span class="legend-item"><span class="swatch" style="background:#059669;"></span>Optimized Overlay</span>
+            <span class="legend-item"><span class="swatch-dot"></span>Spend Anomaly</span>
+          </div>
+        </div>
+
+        <figure class="chart-figure">
+          <div class="chart-stage">
+            <canvas id="spend-chart" aria-label="Hourly spend timeline showing baseline spend, optimized overlay, 95% forecast band, and anomaly spikes"></canvas>
+            <div id="chart-tooltip" class="chart-tooltip" aria-hidden="true"></div>
+          </div>
+          <figcaption class="visually-hidden">
+            Interactive chart comparing actual hourly cloud spend against the 168-hour seasonal baseline, 95% confidence interval, simulated optimized spend, and flagged anomaly timestamps.
+          </figcaption>
+        </figure>
+
+        <div id="anomaly-diagnostics" class="anomaly-list" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" style="margin-block-start: 20px;" aria-labelledby="actions-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="actions-heading" class="panel-title">Right-Sizing &amp; Commitment Action Table</h2>
+            <p class="panel-subtitle">Toggle recommendations to simulate run-rate savings and SLA headroom via <code class="mono">POST /v1/simulate</code></p>
+          </div>
+          <div class="table-controls">
+            <span id="selected-count-pill" class="pill mono">0 / 0 active</span>
+            <button type="button" id="btn-select-all" class="btn-ghost">Select All</button>
+            <button type="button" id="btn-clear-all" class="btn-ghost">Clear All</button>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="actions-heading" class="table-wrapper">
+          <table>
+            <caption class="visually-hidden">Ranked cloud cost optimization recommendations with interactive simulation checkboxes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Apply</th>
+                <th scope="col">Resource &amp; Service</th>
+                <th scope="col">Action</th>
+                <th scope="col">Tier Transition</th>
+                <th scope="col" class="num-col">p95 CPU / Mem</th>
+                <th scope="col" class="num-col">Monthly Savings</th>
+                <th scope="col" class="num-col">Annual Savings</th>
+                <th scope="col">Rationale</th>
+              </tr>
+            </thead>
+            <tbody id="rec-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" style="margin-block-start: 20px;" aria-labelledby="audit-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="audit-heading" class="panel-title">Tamper-Evident Simulation Audit Ledger</h2>
+            <p class="panel-subtitle">SQLite SHA-256 hash chain verifying every interactive optimization simulation</p>
+          </div>
+          <span id="audit-chain-pill" class="pill pill-emerald mono">Chain Verified · 0 entries</span>
+        </div>
+        <div id="audit-list" class="audit-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        preset: "enterprise_saas",
+        csvText: null,
+        source: "preset:enterprise_saas",
+        timeline: [],
+        recommendations: [],
+        selectedIds: new Set(),
+        hoverIndex: -1,
+      };
+
+      const el = {
+        errorBanner: document.getElementById("error-banner"),
+        sourcePill: document.getElementById("source-pill"),
+        fleetPill: document.getElementById("fleet-pill"),
+        slaPill: document.getElementById("sla-pill"),
+        forecastPill: document.getElementById("forecast-pill"),
+        kpiCurrent: document.getElementById("kpi-current"),
+        kpiCurrentHourly: document.getElementById("kpi-current-hourly"),
+        kpiOptimized: document.getElementById("kpi-optimized"),
+        kpiSlaInline: document.getElementById("kpi-sla-inline"),
+        kpiAnnualSavings: document.getElementById("kpi-annual-savings"),
+        kpiMonthlySavings: document.getElementById("kpi-monthly-savings"),
+        kpiSavingsPct: document.getElementById("kpi-savings-pct"),
+        kpiAnomalies: document.getElementById("kpi-anomalies"),
+        kpiAnomalyExcess: document.getElementById("kpi-anomaly-excess"),
+        anomalyDiagnostics: document.getElementById("anomaly-diagnostics"),
+        recTbody: document.getElementById("rec-tbody"),
+        selectedCountPill: document.getElementById("selected-count-pill"),
+        auditChainPill: document.getElementById("audit-chain-pill"),
+        auditList: document.getElementById("audit-list"),
+        canvas: document.getElementById("spend-chart"),
+        tooltip: document.getElementById("chart-tooltip"),
+        csvInput: document.getElementById("csv-upload-input"),
+      };
+
+      function fmtMoney(val) {
+        return "$" + Number(val).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          el.errorBanner.style.display = "none";
+          el.errorBanner.textContent = "";
+          return;
+        }
+        el.errorBanner.textContent = msg;
+        el.errorBanner.style.display = "block";
+      }
+
+      function setActiveScenarioButton(presetName) {
+        document.querySelectorAll(".scenario-btn").forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.preset === presetName ? "true" : "false");
+        });
+      }
+
+      function updateKpis(kpis, anomalyCount, anomalyExcess) {
+        el.kpiCurrent.textContent = fmtMoney(kpis.current_monthly_run_rate_usd);
+        el.kpiCurrentHourly.textContent = fmtMoney(kpis.current_monthly_run_rate_usd / 720) + "/hr";
+        el.kpiOptimized.textContent = fmtMoney(kpis.optimized_monthly_run_rate_usd);
+        el.kpiSlaInline.textContent = "SLA " + kpis.sla_headroom_score + "/100";
+        el.slaPill.textContent = "SLA Headroom: " + kpis.sla_headroom_score + " / 100";
+
+        el.kpiAnnualSavings.textContent = "+" + fmtMoney(kpis.annual_savings_usd);
+        el.kpiMonthlySavings.textContent = "+" + fmtMoney(kpis.monthly_savings_usd) + "/mo";
+        el.kpiSavingsPct.textContent = Number(kpis.savings_pct).toFixed(1) + "%";
+
+        if (typeof anomalyCount === "number") {
+          el.kpiAnomalies.textContent = anomalyCount + (anomalyCount === 1 ? " Critical" : " Critical");
+          el.kpiAnomalies.className = "kpi-value " + (anomalyCount > 0 ? "rose" : "emerald");
+          el.kpiAnomalyExcess.textContent = "+" + fmtMoney(anomalyExcess || 0) + " excess";
+        }
+      }
+
+      function renderAnomalies(criticalAnomalies) {
+        el.anomalyDiagnostics.innerHTML = "";
+        if (!criticalAnomalies || criticalAnomalies.length === 0) {
+          return;
+        }
+        criticalAnomalies.forEach((ev) => {
+          const card = document.createElement("div");
+          card.className = "anomaly-alert";
+          const left = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "anomaly-alert-title";
+          title.textContent =
+            ev.resource_id + " (" + ev.service + " · " + ev.region + ") — " +
+            ev.peak_multiplier + "x Surge (" + ev.duration_hours + "h)";
+          const desc = document.createElement("p");
+          desc.className = "anomaly-alert-desc";
+          desc.textContent = ev.root_cause_summary;
+          left.appendChild(title);
+          left.appendChild(desc);
+
+          const badge = document.createElement("span");
+          badge.className = "pill pill-rose mono";
+          badge.textContent = "+$" + Number(ev.excess_total_usd).toFixed(2) + " · Z=" + ev.max_modified_z;
+
+          card.appendChild(left);
+          card.appendChild(badge);
+          el.anomalyDiagnostics.appendChild(card);
+        });
+      }
+
+      function categoryBadge(cat) {
+        if (cat === "terminate_zombie") return ["Terminate Zombie", "cat-badge cat-zombie"];
+        if (cat === "downsize") return ["Downsize Tier", "cat-badge cat-downsize"];
+        if (cat === "commitment_spot") return ["Spot Shift", "cat-badge cat-commit"];
+        return ["1-Yr Reserved", "cat-badge cat-commit"];
+      }
+
+      function renderRecommendations() {
+        el.recTbody.innerHTML = "";
+        const total = state.recommendations.length;
+        el.selectedCountPill.textContent = state.selectedIds.size + " / " + total + " active";
+
+        state.recommendations.forEach((rec) => {
+          const checked = state.selectedIds.has(rec.rec_id);
+          const tr = document.createElement("tr");
+          if (!checked) tr.className = "row-inactive";
+
+          // Checkbox cell
+          const tdCheck = document.createElement("td");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.className = "rec-checkbox";
+          cb.checked = checked;
+          cb.setAttribute("aria-label", "Apply " + rec.title + " on " + rec.resource_id);
+          cb.addEventListener("change", () => {
+            if (cb.checked) state.selectedIds.add(rec.rec_id);
+            else state.selectedIds.delete(rec.rec_id);
+            runSimulation();
+          });
+          tdCheck.appendChild(cb);
+
+          // Resource & Service
+          const tdRes = document.createElement("td");
+          const resId = document.createElement("div");
+          resId.className = "mono";
+          resId.style.fontWeight = "600";
+          resId.textContent = rec.resource_id;
+          const resMeta = document.createElement("div");
+          resMeta.style.fontSize = "12px";
+          resMeta.style.color = "var(--text-muted)";
+          resMeta.textContent = rec.service + " · " + rec.region;
+          tdRes.appendChild(resId);
+          tdRes.appendChild(resMeta);
+
+          // Category Badge
+          const tdCat = document.createElement("td");
+          const [catLabel, catCls] = categoryBadge(rec.category);
+          const badge = document.createElement("span");
+          badge.className = catCls;
+          badge.textContent = catLabel;
+          tdCat.appendChild(badge);
+
+          // Tier Transition
+          const tdTier = document.createElement("td");
+          tdTier.className = "mono";
+          tdTier.style.fontSize = "12px";
+          tdTier.textContent = rec.current_instance_type + " -> " + rec.recommended_instance_type;
+
+          // p95 Util
+          const tdUtil = document.createElement("td");
+          tdUtil.className = "num-col mono";
+          tdUtil.textContent = rec.p95_cpu_pct.toFixed(1) + "% / " + rec.p95_mem_pct.toFixed(1) + "%";
+
+          // Monthly Savings
+          const tdMo = document.createElement("td");
+          tdMo.className = "num-col mono";
+          tdMo.style.color = "var(--emerald)";
+          tdMo.style.fontWeight = "600";
+          tdMo.textContent = "+" + fmtMoney(rec.monthly_savings_usd);
+
+          // Annual Savings
+          const tdYr = document.createElement("td");
+          tdYr.className = "num-col mono";
+          tdYr.style.fontWeight = "600";
+          tdYr.textContent = "+" + fmtMoney(rec.annual_savings_usd);
+
+          // Rationale
+          const tdRat = document.createElement("td");
+          tdRat.style.fontSize = "12px";
+          tdRat.style.color = "var(--text-secondary)";
+          tdRat.style.maxInlineSize = "320px";
+          tdRat.textContent = rec.rationale;
+
+          tr.append(tdCheck, tdRes, tdCat, tdTier, tdUtil, tdMo, tdYr, tdRat);
+          el.recTbody.appendChild(tr);
+        });
+      }
+
+      async function refreshAudit() {
+        try {
+          const resp = await fetch("/v1/audit?limit=5");
+          if (!resp.ok) return;
+          const data = await resp.json();
+          el.auditChainPill.textContent =
+            (data.chain_valid ? "Chain Verified" : "Chain Tampered") +
+            " · " + data.total_entries + " entries";
+          el.auditChainPill.className =
+            "pill mono " + (data.chain_valid ? "pill-emerald" : "pill-rose");
+
+          el.auditList.innerHTML = "";
+          if (!data.entries || data.entries.length === 0) {
+            const empty = document.createElement("div");
+            empty.style.color = "var(--text-muted)";
+            empty.style.fontSize = "12px";
+            empty.textContent = "No optimization simulations recorded yet. Toggle any action above to append a SHA-256 ledger entry.";
+            el.auditList.appendChild(empty);
+            return;
+          }
+
+          data.entries.forEach((entry) => {
+            const row = document.createElement("div");
+            row.className = "audit-row";
+            const left = document.createElement("div");
+            left.innerHTML =
+              "<strong>#" + entry.id + "</strong> · " + entry.source +
+              " · <span class='mono'>" + entry.selected_rec_ids.length + " actions</span>" +
+              " · <span class='mono' style='color:var(--emerald)'>+" + fmtMoney(entry.annual_savings_usd) + "/yr (" + entry.savings_pct.toFixed(1) + "%)</span>";
+            const right = document.createElement("span");
+            right.className = "hash-chip";
+            right.textContent = "sha256:" + entry.entry_hash.slice(0, 16) + "…";
+            row.appendChild(left);
+            row.appendChild(right);
+            el.auditList.appendChild(row);
+          });
+        } catch (err) {
+          console.error("Audit refresh failed:", err);
+        }
+      }
+
+      function drawChart() {
+        const canvas = el.canvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const pad = { top: 18, right: 18, bottom: 32, left: 58 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const data = state.timeline;
+        if (!data || data.length === 0) return;
+
+        let maxVal = 0;
+        for (let i = 0; i < data.length; i++) {
+          const d = data[i];
+          maxVal = Math.max(maxVal, d.actual_usd, d.band_upper_95_usd, d.optimized_usd);
+        }
+        const yMax = Math.max(1, maxVal * 1.12);
+        const xFor = (i) => pad.left + (i / Math.max(1, data.length - 1)) * plotW;
+        const yFor = (v) => pad.top + plotH - (v / yMax) * plotH;
+
+        // Horizontal grid lines
+        ctx.font = "11px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = "#64748B";
+        ctx.strokeStyle = "#E2E8F0";
+        ctx.lineWidth = 1;
+        for (let t = 0; t <= 4; t++) {
+          const val = (yMax * t) / 4;
+          const y = yFor(val);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(W - pad.right, y);
+          ctx.stroke();
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText("$" + val.toFixed(0), pad.left - 8, y);
+        }
+
+        // X-axis day markers
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        const step = Math.max(1, Math.floor(data.length / 6));
+        for (let i = 0; i < data.length; i += step) {
+          const x = xFor(i);
+          const label = data[i].timestamp.slice(5, 10);
+          ctx.fillText(label, x, H - pad.bottom + 8);
+        }
+
+        // 95% confidence band
+        ctx.beginPath();
+        for (let i = 0; i < data.length; i++) {
+          const x = xFor(i);
+          const y = yFor(data[i].band_upper_95_usd);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = data.length - 1; i >= 0; i--) {
+          ctx.lineTo(xFor(i), yFor(data[i].band_lower_95_usd));
+        }
+        ctx.closePath();
+        ctx.fillStyle = "rgba(79, 70, 229, 0.12)";
+        ctx.fill();
+
+        // Seasonal baseline dashed line
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        for (let i = 0; i < data.length; i++) {
+          const x = xFor(i);
+          const y = yFor(data[i].baseline_usd);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "#818CF8";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Optimized spend overlay (Emerald)
+        ctx.beginPath();
+        for (let i = 0; i < data.length; i++) {
+          const x = xFor(i);
+          const y = yFor(data[i].optimized_usd);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "#059669";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Actual spend curve (Indigo)
+        ctx.beginPath();
+        for (let i = 0; i < data.length; i++) {
+          const x = xFor(i);
+          const y = yFor(data[i].actual_usd);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "#4F46E5";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Anomaly highlight markers (Rose)
+        for (let i = 0; i < data.length; i++) {
+          if (data[i].is_anomaly) {
+            const x = xFor(i);
+            const y = yFor(data[i].actual_usd);
+            ctx.fillStyle = "rgba(225, 29, 72, 0.14)";
+            ctx.fillRect(x - 1.5, pad.top, 3, plotH);
+            ctx.beginPath();
+            ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = "#E11D48";
+            ctx.fill();
+          }
+        }
+
+        // Hover crosshair
+        if (state.hoverIndex >= 0 && state.hoverIndex < data.length) {
+          const d = data[state.hoverIndex];
+          const hx = xFor(state.hoverIndex);
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.top);
+          ctx.lineTo(hx, H - pad.bottom);
+          ctx.strokeStyle = "#94A3B8";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(hx, yFor(d.actual_usd), 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = d.is_anomaly ? "#E11D48" : "#4F46E5";
+          ctx.fill();
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      function attachChartInteraction() {
+        el.canvas.addEventListener("mousemove", (evt) => {
+          const data = state.timeline;
+          if (!data || data.length === 0) return;
+          const rect = el.canvas.getBoundingClientRect();
+          const padLeft = 58;
+          const padRight = 18;
+          const relX = evt.clientX - rect.left - padLeft;
+          const plotW = rect.width - padLeft - padRight;
+          const ratio = Math.max(0, Math.min(1, relX / Math.max(1, plotW)));
+          const idx = Math.round(ratio * (data.length - 1));
+          state.hoverIndex = idx;
+          drawChart();
+
+          const d = data[idx];
+          el.tooltip.style.display = "block";
+          el.tooltip.innerHTML =
+            "<div class='mono' style='font-weight:600;margin-bottom:4px;'>" + d.timestamp + "</div>" +
+            "<div class='chart-tooltip-row'><span>Actual Spend</span><span class='mono'>" + fmtMoney(d.actual_usd) + "/hr</span></div>" +
+            "<div class='chart-tooltip-row'><span>Seasonal Baseline</span><span class='mono'>" + fmtMoney(d.baseline_usd) + "/hr</span></div>" +
+            "<div class='chart-tooltip-row'><span>Optimized</span><span class='mono' style='color:#34D399;'>" + fmtMoney(d.optimized_usd) + "/hr</span></div>" +
+            "<div class='chart-tooltip-row'><span>95% Band</span><span class='mono'>" + fmtMoney(d.band_lower_95_usd) + "–" + fmtMoney(d.band_upper_95_usd) + "</span></div>" +
+            (d.is_anomaly
+              ? "<div style='margin-top:4px;color:#FDA4AF;font-weight:600;'>Anomaly Flagged (Z=" + d.modified_z + ")</div>"
+              : "");
+
+          const leftPos = Math.min(rect.width - 230, Math.max(10, evt.clientX - rect.left + 14));
+          el.tooltip.style.left = leftPos + "px";
+          el.tooltip.style.top = "14px";
+        });
+
+        el.canvas.addEventListener("mouseleave", () => {
+          state.hoverIndex = -1;
+          el.tooltip.style.display = "none";
+          drawChart();
+        });
+
+        window.addEventListener("resize", drawChart);
+      }
+
+      async function loadScenario(presetName) {
+        showError(null);
+        state.preset = presetName;
+        state.csvText = null;
+        setActiveScenarioButton(presetName);
+
+        const resp = await fetch("/v1/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ preset: presetName }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          showError(data.detail || "Failed to analyze telemetry.");
+          return;
+        }
+        applyAnalyzeResponse(data);
+      }
+
+      async function uploadCsvFile(file) {
+        showError(null);
+        const text = await file.text();
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const resp = await fetch("/v1/analyze", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          showError(data.detail || "Invalid CSV upload.");
+          return;
+        }
+        state.csvText = text;
+        setActiveScenarioButton("");
+        applyAnalyzeResponse(data);
+      }
+
+      function applyAnalyzeResponse(data) {
+        state.source = data.source;
+        state.timeline = data.hourly_timeline || [];
+        state.recommendations = data.recommendations || [];
+        state.selectedIds = new Set(data.selected_rec_ids || []);
+
+        el.sourcePill.textContent = "Source: " + data.source;
+        el.fleetPill.textContent =
+          data.telemetry_stats.resource_count + " resources · " +
+          data.telemetry_stats.hour_count + " hours";
+        el.forecastPill.textContent =
+          "30d Projection: " + fmtMoney(data.forecast.projected_total_usd) +
+          " (95% CI: " + fmtMoney(data.forecast.lower_95_total_usd) + " – " +
+          fmtMoney(data.forecast.upper_95_total_usd) + ")";
+
+        updateKpis(
+          data.kpis,
+          data.kpis.active_anomaly_count,
+          data.kpis.total_anomaly_excess_usd
+        );
+        renderAnomalies(data.critical_anomalies);
+        renderRecommendations();
+        drawChart();
+      }
+
+      async function runSimulation() {
+        showError(null);
+        const payload = {
+          preset: state.preset,
+          csv_text: state.csvText,
+          selected_rec_ids: Array.from(state.selectedIds),
+          source: state.source,
+        };
+        const resp = await fetch("/v1/simulate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          showError(data.detail || "Simulation failed.");
+          return;
+        }
+
+        const curveMap = new Map(data.hourly_curve.map((pt) => [pt.timestamp, pt.optimized_usd]));
+        state.timeline = state.timeline.map((pt) => ({
+          ...pt,
+          optimized_usd: curveMap.has(pt.timestamp) ? curveMap.get(pt.timestamp) : pt.optimized_usd,
+        }));
+
+        updateKpis(data.kpis);
+        renderRecommendations();
+        drawChart();
+        refreshAudit();
+      }
+
+      document.querySelectorAll(".scenario-btn").forEach((btn) => {
+        btn.addEventListener("click", () => loadScenario(btn.dataset.preset));
+      });
+
+      el.csvInput.addEventListener("change", (evt) => {
+        const file = evt.target.files && evt.target.files[0];
+        if (file) uploadCsvFile(file);
+        evt.target.value = "";
+      });
+
+      document.getElementById("btn-select-all").addEventListener("click", () => {
+        state.selectedIds = new Set(state.recommendations.map((r) => r.rec_id));
+        runSimulation();
+      });
+
+      document.getElementById("btn-clear-all").addEventListener("click", () => {
+        state.selectedIds = new Set();
+        runSimulation();
+      });
+
+      attachChartInteraction();
+      loadScenario("enterprise_saas");
+      refreshAudit();
+    })();
+  </script>
+</body>
+</html>
