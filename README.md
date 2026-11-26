@@ -10,6 +10,8 @@ CloudPulse FinOps is a lightweight, serverless-ready cloud cost intelligence pla
 
 ```text
 CloudPulse-FinOps/
+├── api/
+│   └── index.py             # Vercel Python serverless entrypoint re-exporting app
 ├── app/
 │   └── main.py              # FastAPI REST API + static console delivery
 ├── engine/
@@ -26,7 +28,7 @@ CloudPulse-FinOps/
 ├── .github/workflows/ci.yml # CI regression + serverless dependency gate
 ├── Dockerfile               # Containerized uvicorn runtime
 ├── vercel.json              # Vercel Python serverless routing (maxDuration: 60s)
-├── requirements.txt         # fastapi, uvicorn[standard], numpy, python-multipart
+├── requirements.txt         # fastapi, uvicorn, numpy, python-multipart
 └── requirements-dev.txt     # + pytest, httpx
 ```
 
@@ -77,7 +79,7 @@ Measured across 30 days (`720` hourly intervals × `12` multi-cloud resources = 
 | `ml_training_cluster` | `$8,036.81/mo` | `$4,002.04/mo` | `+$48,417.22/yr` | `50.20%` | `0` (`+$0.00`) |
 
 - **API Execution Latency (`TestClient`):** `/v1/analyze` ~`6.9 ms`, `/v1/simulate` ~`30.4 ms` (both strictly `< 50 ms`).
-- **Runtime Dependencies:** Only `fastapi`, `uvicorn[standard]`, `numpy`, and `python-multipart`.
+- **Runtime Dependencies:** Only `fastapi`, `uvicorn`, `numpy`, and `python-multipart`.
 
 ---
 

@@ -17,20 +17,21 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
 class TestDeploymentAndBundleGate:
-    def test_vercel_json_valid_and_routes_to_app_main(self) -> None:
+    def test_vercel_json_valid_and_routes_to_api_index(self) -> None:
         vercel_path = ROOT_DIR / "vercel.json"
         assert vercel_path.exists()
         cfg = json.loads(vercel_path.read_text(encoding="utf-8"))
 
-        assert cfg["version"] == 2
-        assert len(cfg["builds"]) == 1
-        build = cfg["builds"][0]
-        assert build["src"] == "app/main.py"
-        assert build["use"] == "@vercel/python"
-        assert build["config"]["maxDuration"] == 60
-        assert build["config"]["includeFiles"] == ["static/**", "engine/**"]
+        assert "builds" not in cfg
+        fn_cfg = cfg["functions"]["api/index.py"]
+        assert fn_cfg["maxDuration"] == 60
+        assert fn_cfg["includeFiles"] == "{static,engine,app}/**"
+        assert {"source": "/(.*)", "destination": "/api/index"} in cfg["rewrites"]
 
-        assert {"src": "/(.*)", "dest": "app/main.py"} in cfg["routes"]
+        # Verify api/index.py cleanly re-exports FastAPI app
+        from api.index import app as vercel_app
+
+        assert vercel_app is app
 
     def test_requirements_txt_excludes_heavy_ml_packages(self) -> None:
         reqs_path = ROOT_DIR / "requirements.txt"
@@ -39,7 +40,7 @@ class TestDeploymentAndBundleGate:
             for line in reqs_path.read_text(encoding="utf-8").splitlines()
             if line.strip() and not line.strip().startswith("#")
         ]
-        assert set(reqs) == {"fastapi", "uvicorn[standard]", "numpy", "python-multipart"}
+        assert set(reqs) == {"fastapi", "uvicorn", "numpy", "python-multipart"}
         forbidden = {"torch", "scipy", "pandas", "scikit-learn", "sklearn", "tensorflow"}
         for pkg in forbidden:
             assert not any(pkg in r for r in reqs)
