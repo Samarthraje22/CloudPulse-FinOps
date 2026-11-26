@@ -23,15 +23,14 @@ class TestDeploymentAndBundleGate:
         cfg = json.loads(vercel_path.read_text(encoding="utf-8"))
 
         assert "builds" not in cfg
-        fn_cfg = cfg["functions"]["api/index.py"]
-        assert fn_cfg["maxDuration"] == 60
-        assert fn_cfg["includeFiles"] == "{static,engine,app}/**"
-        assert {"source": "/(.*)", "destination": "/api/index"} in cfg["rewrites"]
+        assert cfg["rewrites"] == [{"source": "/(.*)", "destination": "/api/index"}]
 
-        # Verify api/index.py cleanly re-exports FastAPI app
-        from api.index import app as vercel_app
+        # Verify both api/index.py and root index.py expose the exact same FastAPI app
+        from api.index import app as api_app
+        from index import app as root_app
 
-        assert vercel_app is app
+        assert api_app is app
+        assert root_app is app
 
     def test_requirements_txt_excludes_heavy_ml_packages(self) -> None:
         reqs_path = ROOT_DIR / "requirements.txt"

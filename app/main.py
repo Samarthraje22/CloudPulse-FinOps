@@ -10,8 +10,7 @@ from typing import Any
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -72,12 +71,6 @@ app = FastAPI(
     version="0.2.0",
 )
 app.state.audit_db_path = None
-
-if STATIC_DIR.is_dir():
-    try:
-        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
-    except RuntimeError:
-        pass
 
 
 class SimulateRequest(BaseModel):
@@ -345,7 +338,9 @@ def read_audit_log(limit: int = Query(default=25, ge=1, le=200)) -> dict[str, An
 
 
 @app.get("/", include_in_schema=False)
-def serve_console() -> FileResponse:
-    if not INDEX_HTML_PATH.exists():
-        raise HTTPException(status_code=404, detail="Console frontend not found.")
-    return FileResponse(str(INDEX_HTML_PATH), media_type="text/html")
+def serve_console() -> HTMLResponse:
+    candidates = (INDEX_HTML_PATH, Path.cwd() / "static" / "index.html")
+    for html_path in candidates:
+        if html_path.is_file():
+            return HTMLResponse(html_path.read_text(encoding="utf-8"))
+    raise HTTPException(status_code=404, detail="Console frontend not found.")
