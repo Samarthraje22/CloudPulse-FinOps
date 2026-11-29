@@ -339,6 +339,7 @@ def read_audit_log(limit: int = Query(default=25, ge=1, le=200)) -> dict[str, An
 
 
 @app.get("/", include_in_schema=False)
+@app.get("/index.py", include_in_schema=False)
 def serve_console() -> HTMLResponse:
     candidates = (
         APP_CONSOLE_HTML_PATH,

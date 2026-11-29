@@ -23,8 +23,9 @@ class TestDeploymentAndBundleGate:
         assert vercel_path.exists()
         cfg = json.loads(vercel_path.read_text(encoding="utf-8"))
 
+        assert cfg == {}
         assert "builds" not in cfg
-        assert cfg["rewrites"] == [{"source": "/(.*)", "destination": "/index.py"}]
+        assert "rewrites" not in cfg
         assert not (ROOT_DIR / "api" / "index.py").exists()
 
         # Verify root index.py prepends ROOT to sys.path and exposes the exact FastAPI app
@@ -33,6 +34,12 @@ class TestDeploymentAndBundleGate:
         from index import app as root_app
 
         assert root_app is app
+
+        with TestClient(root_app) as client:
+            r_alias = client.get("/index.py")
+            assert r_alias.status_code == 200
+            assert "text/html" in r_alias.headers["content-type"]
+            assert "CloudPulse FinOps" in r_alias.text
 
     def test_pyproject_toml_declares_runtime_dependencies(self) -> None:
         pyproject_path = ROOT_DIR / "pyproject.toml"
