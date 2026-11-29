@@ -29,6 +29,7 @@ from engine.telemetry import (
     parse_cur_csv,
 )
 
+APP_CONSOLE_HTML_PATH = Path(__file__).resolve().parent / "console.html"
 STATIC_DIR = BASE_DIR / "static"
 INDEX_HTML_PATH = STATIC_DIR / "index.html"
 
@@ -339,7 +340,11 @@ def read_audit_log(limit: int = Query(default=25, ge=1, le=200)) -> dict[str, An
 
 @app.get("/", include_in_schema=False)
 def serve_console() -> HTMLResponse:
-    candidates = (INDEX_HTML_PATH, Path.cwd() / "static" / "index.html")
+    candidates = (
+        APP_CONSOLE_HTML_PATH,
+        INDEX_HTML_PATH,
+        Path.cwd() / "static" / "index.html",
+    )
     for html_path in candidates:
         if html_path.is_file():
             return HTMLResponse(html_path.read_text(encoding="utf-8"))

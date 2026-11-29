@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudPulse FinOps | Editorial Financial Ledger &amp; Telemetry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --surface-primary: #FFFFFF;
+      --surface-secondary: #FAFAFA;
+      --surface-hover: #F9FAFB;
+      --band-fill: #F4F4F5;
+      --hairline: #E5E7EB;
+      --hairline-strong: #D4D4D8;
+      --ink-primary: #09090B;
+      --ink-baseline: #18181B;
+      --ink-muted: #52525B;
+      --ink-subtle: #71717A;
+      --accent-savings: #047857;
+      --accent-anomaly: #DC2626;
+      --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--surface-primary);
+      color: var(--ink-primary);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus {
+      position: fixed;
+      inset-block-start: 8px;
+      inset-inline-start: 12px;
+      z-index: 200;
+      padding: 6px 12px;
+      background: var(--ink-primary);
+      color: var(--surface-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    :where(a:any-link, button, input, label[for]):focus-visible {
+      outline: 2px solid var(--ink-primary);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full-bleed Architectural Shell */
+    .workspace {
+      min-block-size: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-primary);
+    }
+
+    /* 56px Top Navigation Bar */
+    .topbar {
+      block-size: 56px;
+      padding-inline: 28px;
+      background: var(--surface-primary);
+      border-block-end: 1px solid var(--hairline);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 24px;
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: stretch;
+      gap: 28px;
+      min-inline-size: 0;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+    }
+
+    .wordmark h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .wordmark-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .dataset-nav {
+      display: flex;
+      align-items: stretch;
+      gap: 20px;
+      border-inline-start: 1px solid var(--hairline);
+      padding-inline-start: 24px;
+    }
+
+    .nav-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 2px;
+      border: none;
+      border-block-end: 2px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 120ms ease, border-color 120ms ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-tab[aria-pressed="true"] {
+      color: var(--ink-primary);
+      font-weight: 600;
+      border-block-end-color: var(--ink-primary);
+    }
+
+    .import-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: center;
+      padding: 6px 2px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      border-block-end: 1px solid transparent;
+      transition: color 120ms ease, border-color 120ms ease;
+    }
+
+    .import-action:hover {
+      color: var(--ink-primary);
+      border-block-end-color: var(--ink-primary);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .source-indicator {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+    }
+
+    .audit-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      block-size: 32px;
+      padding-inline: 12px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-secondary);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .audit-trigger:hover {
+      background: var(--surface-hover);
+      border-color: var(--hairline-strong);
+    }
+
+    .audit-state-verified {
+      color: var(--accent-savings);
+      font-weight: 600;
+    }
+
+    .audit-state-tampered {
+      color: var(--accent-anomaly);
+      font-weight: 600;
+    }
+
+    /* Inline Error Hairline Banner */
+    .error-strip {
+      display: none;
+      padding: 10px 28px;
+      background: #FEF2F2;
+      border-block-end: 1px solid var(--hairline);
+      color: var(--accent-anomaly);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* 3. Seamless 4-Column Financial Metric Strip */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--surface-primary);
+      border-block-end: 1px solid var(--hairline);
+    }
+
+    .metric-cell {
+      padding: 20px 28px;
+      border-inline-end: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-inline-size: 0;
+    }
+
+    .metric-cell:last-child {
+      border-inline-end: none;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .metric-figure {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+
+    .metric-figure.savings {
+      color: var(--accent-savings);
+    }
+
+    .metric-figure.anomaly {
+      color: var(--accent-anomaly);
+    }
+
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-sub.anomaly {
+      color: var(--accent-anomaly);
+    }
+
+    /* 4. Full-Bleed Spend & Anomaly Canvas Section */
+    .chart-section {
+      padding: 22px 28px 20px;
+      background: var(--surface-primary);
+      border-block-end: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .section-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .forecast-readout {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .legend-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .key-line {
+      inline-size: 14px;
+      block-size: 2px;
+      background: var(--ink-baseline);
+    }
+
+    .key-line.sim {
+      background: var(--accent-savings);
+    }
+
+    .key-band {
+      inline-size: 14px;
+      block-size: 8px;
+      background: var(--band-fill);
+      border: 1px solid #E4E4E7;
+    }
+
+    .key-spike {
+      inline-size: 8px;
+      block-size: 8px;
+      background: var(--accent-anomaly);
+    }
+
+    .chart-figure {
+      margin: 0;
+      position: relative;
+    }
+
+    .chart-stage {
+      position: relative;
+      inline-size: 100%;
+      block-size: 290px;
+    }
+
+    canvas#spend-chart {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      cursor: crosshair;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 15;
+      min-inline-size: 224px;
+      background: var(--ink-primary);
+      color: var(--surface-primary);
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 1.5;
+      border: 1px solid #27272A;
+      display: none;
+    }
+
+    .tooltip-ts {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding-block-end: 5px;
+      margin-block-end: 5px;
+      border-block-end: 1px solid #27272A;
+      color: #FAFAFA;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .tooltip-lbl {
+      color: #A1A1AA;
+    }
+
+    /* Inline Anomaly Diagnostics Strip (rendered only when spikes exist) */
+    .anomaly-strip {
+      display: none;
+      background: var(--surface-secondary);
+      border-block-end: 1px solid var(--hairline);
+    }
+
+    .anomaly-strip.active {
+      display: block;
+    }
+
+    .anomaly-row {
+      padding: 11px 28px;
+      border-block-end: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .anomaly-row:last-child {
+      border-block-end: none;
+    }
+
+    .anomaly-resource {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent-anomaly);
+      margin-inline-end: 10px;
+    }
+
+    .anomaly-summary {
+      color: var(--ink-muted);
+    }
+
+    .anomaly-impact {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--accent-anomaly);
+      white-space: nowrap;
+    }
+
+    /* 5. Interactive Optimization Ledger Table */
+    .ledger-section {
+      background: var(--surface-primary);
+      flex: 1 0 auto;
+    }
+
+    .ledger-toolbar {
+      padding: 14px 28px;
+      border-block-end: 1px solid var(--hairline);
+      background: var(--surface-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ledger-toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .filter-tab {
+      padding: 4px 0;
+      border: none;
+      border-block-end: 2px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .filter-tab[aria-pressed="true"] {
+      color: var(--ink-primary);
+      font-weight: 600;
+      border-block-end-color: var(--ink-primary);
+    }
+
+    .ledger-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .active-tally {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--ink-subtle);
+      margin-inline-end: 4px;
+    }
+
+    .ledger-btn {
+      block-size: 28px;
+      padding-inline: 10px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-primary);
+      color: var(--ink-primary);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 100ms ease, border-color 100ms ease;
+    }
+
+    .ledger-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--hairline-strong);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      inline-size: 100%;
+      container-type: inline-size;
+    }
+
+    table.ledger-table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .ledger-table thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-primary);
+      border-block-end: 1px solid var(--hairline);
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      white-space: nowrap;
+    }
+
+    .ledger-table thead th:first-child {
+      padding-inline-start: 28px;
+      inline-size: 46px;
+    }
+
+    .ledger-table thead th:last-child {
+      padding-inline-end: 28px;
+    }
+
+    .ledger-table thead th.num-col {
+      text-align: right;
+    }
+
+    .ledger-table tbody tr {
+      min-block-size: 48px;
+      border-block-end: 1px solid var(--hairline);
+      cursor: pointer;
+      transition: background-color 90ms ease;
+    }
+
+    .ledger-table tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    .ledger-table tbody tr.is-unchecked {
+      opacity: 0.55;
+    }
+
+    .ledger-table tbody td {
+      padding: 10px 14px;
+      vertical-align: middle;
+      color: var(--ink-primary);
+    }
+
+    .ledger-table tbody td:first-child {
+      padding-inline-start: 28px;
+    }
+
+    .ledger-table tbody td:last-child {
+      padding-inline-end: 28px;
+    }
+
+    .ledger-table tbody td.num-col {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Custom Minimal Square Checkbox */
+    .ledger-check {
+      appearance: none;
+      -webkit-appearance: none;
+      margin: 0;
+      inline-size: 15px;
+      block-size: 15px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-primary);
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ledger-check:hover {
+      border-color: var(--ink-primary);
+    }
+
+    .ledger-check:checked {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+    }
+
+    .ledger-check:checked::after {
+      content: "";
+      inline-size: 8px;
+      block-size: 5px;
+      border-inline-start: 1.6px solid #FFFFFF;
+      border-block-end: 1.6px solid #FFFFFF;
+      transform: rotate(-45deg) translate(0.5px, -0.5px);
+    }
+
+    .res-name {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .res-sub {
+      font-size: 11px;
+      color: var(--ink-subtle);
+      margin-block-start: 1px;
+    }
+
+    .action-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .action-label.is-zombie {
+      color: var(--accent-anomaly);
+    }
+
+    .action-label.is-commit {
+      color: var(--accent-savings);
+    }
+
+    .tier-transition {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .tier-arrow {
+      color: var(--ink-subtle);
+      margin-inline: 4px;
+    }
+
+    .savings-monthly {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-savings);
+    }
+
+    .savings-annual {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .empty-ledger-row td {
+      padding: 28px;
+      text-align: center;
+      color: var(--ink-subtle);
+      font-size: 12px;
+    }
+
+    /* Slide-Over Right Drawer (<dialog>) */
+    dialog#audit-drawer {
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+      inset-block: 0;
+      inline-size: min(460px, 100vw);
+      max-inline-size: 100vw;
+      block-size: 100dvh;
+      max-block-size: 100dvh;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-inline-start: 1px solid var(--hairline);
+      background: var(--surface-primary);
+      color: var(--ink-primary);
+    }
+
+    dialog#audit-drawer[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog#audit-drawer::backdrop {
+      background: rgba(9, 9, 11, 0.22);
+    }
+
+    .drawer-header {
+      padding: 16px 22px;
+      border-block-end: 1px solid var(--hairline);
+      background: var(--surface-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .drawer-subtitle {
+      margin: 2px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .drawer-close {
+      block-size: 28px;
+      padding-inline: 10px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-primary);
+      color: var(--ink-primary);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .drawer-close:hover {
+      background: var(--surface-hover);
+    }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+    }
+
+    .drawer-empty {
+      padding: 28px 22px;
+      color: var(--ink-subtle);
+      font-size: 12px;
+    }
+
+    .audit-entry {
+      padding: 14px 22px;
+      border-block-end: 1px solid var(--hairline);
+      display: grid;
+      gap: 6px;
+    }
+
+    .audit-entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .audit-entry-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .audit-hash {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-subtle);
+      word-break: break-all;
+      background: var(--surface-secondary);
+      border: 1px solid var(--hairline);
+      padding: 6px 8px;
+    }
+
+    @media (max-width: 1040px) {
+      .metric-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .metric-cell:nth-child(2) {
+        border-inline-end: none;
+      }
+      .metric-cell:nth-child(1),
+      .metric-cell:nth-child(2) {
+        border-block-end: 1px solid var(--hairline);
+      }
+      .source-indicator {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        block-size: auto;
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .topbar-left {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .dataset-nav {
+        border-inline-start: none;
+        padding-inline-start: 0;
+        gap: 14px;
+      }
+      .metric-strip {
+        grid-template-columns: 1fr;
+      }
+      .metric-cell {
+        border-inline-end: none;
+        border-block-end: 1px solid var(--hairline);
+        padding: 16px;
+      }
+      .metric-cell:last-child {
+        border-block-end: none;
+      }
+      .chart-section,
+      .ledger-toolbar,
+      .anomaly-row {
+        padding-inline: 16px;
+      }
+    }
+
+    @container (width < 680px) {
+      table.ledger-table,
+      .ledger-table thead,
+      .ledger-table tbody,
+      .ledger-table tr,
+      .ledger-table th,
+      .ledger-table td {
+        display: block;
+      }
+      .ledger-table thead {
+        display: none;
+      }
+      .ledger-table tbody tr {
+        padding: 12px 16px;
+      }
+      .ledger-table tbody td {
+        padding: 3px 0;
+      }
+      .ledger-table tbody td:first-child,
+      .ledger-table tbody td:last-child {
+        padding-inline: 0;
+      }
+      .ledger-table tbody td.num-col {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to FinOps ledger</a>
+
+  <div class="workspace">
+    <!-- 2. Streamlined 56px Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="/" class="wordmark" aria-label="CloudPulse FinOps Home">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="18" height="18" stroke="#09090B" stroke-width="1.6"/>
+            <path d="M4 13L8 9L11 11.5L16 6" stroke="#09090B" stroke-width="1.6" stroke-linecap="square"/>
+            <rect x="14.5" y="4.5" width="3" height="3" fill="#047857"/>
+          </svg>
+          <h1>CloudPulse <span class="wordmark-tag">FINOPS</span></h1>
+        </a>
+
+        <nav class="dataset-nav" aria-label="Telemetry scenarios">
+          <button type="button" class="nav-tab" data-preset="enterprise_saas" aria-pressed="true">Enterprise SaaS</button>
+          <button type="button" class="nav-tab" data-preset="runaway_spike" aria-pressed="false">Runaway Spike</button>
+          <button type="button" class="nav-tab" data-preset="ml_training_cluster" aria-pressed="false">ML Cluster</button>
+          <label for="csv-upload-input" class="import-action">
+            <span>Import CUR .CSV</span>
+            <input id="csv-upload-input" type="file" accept=".csv,text/csv" class="visually-hidden">
+          </label>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <span id="source-indicator" class="source-indicator mono">preset:enterprise_saas</span>
+        <button type="button" id="open-audit-btn" class="audit-trigger" aria-haspopup="dialog" aria-controls="audit-drawer">
+          <span>Audit Chain</span>
+          <span id="audit-badge-state" class="audit-state-verified">[Verified · 0]</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="error-strip" class="error-strip" role="alert"></div>
+
+    <main id="main-content" tabindex="-1">
+      <!-- 3. Seamless 4-Column Financial Metric Strip -->
+      <section class="metric-strip" aria-label="Financial Run-Rate Metrics">
+        <div class="metric-cell">
+          <span class="metric-label">Current Monthly Run-Rate</span>
+          <div id="kpi-current" class="metric-figure">$0.00</div>
+          <div id="kpi-current-sub" class="metric-sub">$0.00 / hr · 12 resources</div>
+        </div>
+
+        <div class="metric-cell">
+          <span class="metric-label">Simulated Run-Rate</span>
+          <div id="kpi-simulated" class="metric-figure">$0.00</div>
+          <div id="kpi-sla-sub" class="metric-sub">100.0% SLA Headroom</div>
+        </div>
+
+        <div class="metric-cell">
+          <span class="metric-label">Net Annual Savings</span>
+          <div id="kpi-savings" class="metric-figure savings">+$0.00</div>
+          <div id="kpi-savings-sub" class="metric-sub">0.0% reduction · +$0.00/mo</div>
+        </div>
+
+        <div class="metric-cell">
+          <span class="metric-label">Anomaly Status</span>
+          <div id="kpi-anomaly" class="metric-figure">0 Active Spikes</div>
+          <div id="kpi-anomaly-sub" class="metric-sub">168h MAD Z-Score &le; 3.5</div>
+        </div>
+      </section>
+
+      <!-- 4. Interactive High-DPI Canvas Spend & Anomaly Chart -->
+      <section class="chart-section" aria-labelledby="chart-heading">
+        <div class="section-bar">
+          <div class="section-title-group">
+            <h2 id="chart-heading" class="section-title">Hourly Spend &amp; Seasonal Baseline</h2>
+            <span id="forecast-readout" class="forecast-readout">30d Forecast: —</span>
+          </div>
+          <div class="chart-legend" aria-hidden="true">
+            <span class="legend-key"><span class="key-line"></span>Baseline / Actual</span>
+            <span class="legend-key"><span class="key-line sim"></span>Simulated</span>
+            <span class="legend-key"><span class="key-band"></span>95% Band</span>
+            <span class="legend-key"><span class="key-spike"></span>Anomaly</span>
+          </div>
+        </div>
+
+        <figure class="chart-figure">
+          <div class="chart-stage">
+            <canvas id="spend-chart" aria-label="Hourly cloud spend timeline comparing baseline spend, simulated optimized spend, 95% confidence band, and anomaly spikes"></canvas>
+            <div id="chart-tooltip" class="chart-tooltip" aria-hidden="true"></div>
+          </div>
+          <figcaption class="visually-hidden">
+            Interactive telemetry chart plotting actual and baseline hourly spend, simulated optimization trajectory, 95% confidence bounds, and detected anomaly spikes.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- Inline Anomaly Incident Rows (only visible when anomalies are active) -->
+      <section id="anomaly-strip" class="anomaly-strip" aria-label="Detected Anomaly Incidents" aria-live="polite"></section>
+
+      <!-- 5. Interactive Optimization Ledger Table -->
+      <section class="ledger-section" aria-labelledby="ledger-heading">
+        <div class="ledger-toolbar">
+          <div class="ledger-toolbar-left">
+            <h2 id="ledger-heading" class="section-title">Optimization Recommendations</h2>
+            <div class="filter-tabs" role="group" aria-label="Filter optimization categories">
+              <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="filter-tab" data-filter="downsize" aria-pressed="false">Downsize</button>
+              <button type="button" class="filter-tab" data-filter="terminate_zombie" aria-pressed="false">Terminate Zombie</button>
+              <button type="button" class="filter-tab" data-filter="commitments" aria-pressed="false">Commitments</button>
+            </div>
+          </div>
+
+          <div class="ledger-toolbar-right">
+            <span id="active-tally" class="active-tally">0 / 0 active</span>
+            <button type="button" id="btn-select-all" class="ledger-btn">Select All</button>
+            <button type="button" id="btn-reset" class="ledger-btn">Reset</button>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="ledger-heading" class="table-wrapper">
+          <table class="ledger-table">
+            <caption class="visually-hidden">Interactive right-sizing, zombie decommissioning, and commitment ledger</caption>
+            <thead>
+              <tr>
+                <th scope="col"><span class="visually-hidden">Select</span></th>
+                <th scope="col">Resource ID</th>
+                <th scope="col">Action Type</th>
+                <th scope="col">Current Tier &rarr; Recommended Tier</th>
+                <th scope="col" class="num-col">Utilization (p95 CPU / Mem)</th>
+                <th scope="col" class="num-col">SLA Impact</th>
+                <th scope="col" class="num-col">Monthly / Annual Savings</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-Over Right Drawer for Tamper-Evident Audit Chain -->
+  <dialog id="audit-drawer" aria-labelledby="audit-drawer-title">
+    <div class="drawer-header">
+      <div>
+        <h2 id="audit-drawer-title" class="drawer-title">Cryptographic Audit Chain</h2>
+        <p id="drawer-chain-summary" class="drawer-subtitle">SHA-256 SQLite Ledger · Verified</p>
+      </div>
+      <button type="button" id="close-audit-btn" class="drawer-close">Close</button>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </dialog>
+
+  <script>
+    (function () {
+      const state = {
+        preset: "enterprise_saas",
+        csvText: null,
+        source: "preset:enterprise_saas",
+        resourceCount: 12,
+        hourCount: 720,
+        filter: "all",
+        timeline: [],
+        animFromOpt: null,
+        animStartTime: 0,
+        animFrameId: 0,
+        recommendations: [],
+        selectedIds: new Set(),
+        hoverIndex: -1,
+      };
+
+      const el = {
+        errorStrip: document.getElementById("error-strip"),
+        sourceIndicator: document.getElementById("source-indicator"),
+        openAuditBtn: document.getElementById("open-audit-btn"),
+        auditBadgeState: document.getElementById("audit-badge-state"),
+        auditDrawer: document.getElementById("audit-drawer"),
+        closeAuditBtn: document.getElementById("close-audit-btn"),
+        drawerChainSummary: document.getElementById("drawer-chain-summary"),
+        drawerBody: document.getElementById("drawer-body"),
+        kpiCurrent: document.getElementById("kpi-current"),
+        kpiCurrentSub: document.getElementById("kpi-current-sub"),
+        kpiSimulated: document.getElementById("kpi-simulated"),
+        kpiSlaSub: document.getElementById("kpi-sla-sub"),
+        kpiSavings: document.getElementById("kpi-savings"),
+        kpiSavingsSub: document.getElementById("kpi-savings-sub"),
+        kpiAnomaly: document.getElementById("kpi-anomaly"),
+        kpiAnomalySub: document.getElementById("kpi-anomaly-sub"),
+        forecastReadout: document.getElementById("forecast-readout"),
+        anomalyStrip: document.getElementById("anomaly-strip"),
+        ledgerTbody: document.getElementById("ledger-tbody"),
+        activeTally: document.getElementById("active-tally"),
+        canvas: document.getElementById("spend-chart"),
+        tooltip: document.getElementById("chart-tooltip"),
+        csvInput: document.getElementById("csv-upload-input"),
+      };
+
+      const dateFmt = new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      });
+
+      function fmtMoney(val) {
+        return "$" + Number(val).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      }
+
+      function fmtChartDate(iso) {
+        const dt = new Date(iso);
+        return Number.isNaN(dt.getTime()) ? iso.slice(5, 10) : dateFmt.format(dt);
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          el.errorStrip.style.display = "none";
+          el.errorStrip.textContent = "";
+          return;
+        }
+        el.errorStrip.textContent = msg;
+        el.errorStrip.style.display = "block";
+      }
+
+      function setDatasetTab(presetName) {
+        document.querySelectorAll(".nav-tab[data-preset]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.preset === presetName ? "true" : "false");
+        });
+      }
+
+      function setFilterTab(filterName) {
+        state.filter = filterName;
+        document.querySelectorAll(".filter-tab[data-filter]").forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.filter === filterName ? "true" : "false");
+        });
+        renderLedger();
+      }
+
+      function updateMetrics(kpis, anomalyCount, anomalyExcess) {
+        const hourlyRate = kpis.current_monthly_run_rate_usd / 720;
+        el.kpiCurrent.textContent = fmtMoney(kpis.current_monthly_run_rate_usd);
+        el.kpiCurrentSub.textContent =
+          fmtMoney(hourlyRate) + " / hr · " + state.resourceCount + " resources";
+
+        el.kpiSimulated.textContent = fmtMoney(kpis.optimized_monthly_run_rate_usd);
+        el.kpiSlaSub.textContent = Number(kpis.sla_headroom_score).toFixed(1) + "% SLA Headroom";
+
+        el.kpiSavings.textContent = "+" + fmtMoney(kpis.annual_savings_usd);
+        el.kpiSavingsSub.textContent =
+          Number(kpis.savings_pct).toFixed(1) + "% reduction · +" +
+          fmtMoney(kpis.monthly_savings_usd) + "/mo";
+
+        if (typeof anomalyCount === "number") {
+          const hasSpikes = anomalyCount > 0;
+          el.kpiAnomaly.textContent =
+            anomalyCount === 1 ? "1 Active Spike" : anomalyCount + " Active Spikes";
+          el.kpiAnomaly.className = "metric-figure" + (hasSpikes ? " anomaly" : "");
+          el.kpiAnomalySub.className = "metric-sub" + (hasSpikes ? " anomaly" : "");
+          el.kpiAnomalySub.textContent = hasSpikes
+            ? "+" + fmtMoney(anomalyExcess || 0) + " excess spend isolated"
+            : "168h MAD Z-Score <= 3.5";
+        }
+      }
+
+      function renderAnomalies(criticalAnomalies) {
+        el.anomalyStrip.innerHTML = "";
+        if (!criticalAnomalies || criticalAnomalies.length === 0) {
+          el.anomalyStrip.classList.remove("active");
+          return;
+        }
+        el.anomalyStrip.classList.add("active");
+        criticalAnomalies.forEach((ev) => {
+          const row = document.createElement("div");
+          row.className = "anomaly-row";
+
+          const left = document.createElement("div");
+          const resSpan = document.createElement("span");
+          resSpan.className = "anomaly-resource";
+          resSpan.textContent = ev.resource_id;
+          const summarySpan = document.createElement("span");
+          summarySpan.className = "anomaly-summary";
+          summarySpan.textContent = ev.root_cause_summary;
+          left.append(resSpan, summarySpan);
+
+          const right = document.createElement("span");
+          right.className = "anomaly-impact";
+          right.textContent =
+            ev.peak_multiplier + "x · +" + fmtMoney(ev.excess_total_usd) +
+            " (" + ev.duration_hours + "h · Z=" + ev.max_modified_z + ")";
+
+          row.append(left, right);
+          el.anomalyStrip.appendChild(row);
+        });
+      }
+
+      function matchesFilter(rec) {
+        if (state.filter === "all") return true;
+        if (state.filter === "commitments") {
+          return rec.category === "commitment_ri" || rec.category === "commitment_spot";
+        }
+        return rec.category === state.filter;
+      }
+
+      function actionMeta(cat) {
+        if (cat === "terminate_zombie") return ["Terminate Zombie", "action-label is-zombie"];
+        if (cat === "downsize") return ["Downsize", "action-label"];
+        if (cat === "commitment_spot") return ["Spot Shift", "action-label is-commit"];
+        return ["1-Yr Reserved", "action-label is-commit"];
+      }
+
+      function toggleRecommendation(recId) {
+        if (state.selectedIds.has(recId)) {
+          state.selectedIds.delete(recId);
+        } else {
+          state.selectedIds.add(recId);
+        }
+        runSimulation();
+      }
+
+      function renderLedger() {
+        el.ledgerTbody.innerHTML = "";
+        const total = state.recommendations.length;
+        el.activeTally.textContent = state.selectedIds.size + " / " + total + " active";
+
+        const filtered = state.recommendations.filter(matchesFilter);
+        if (filtered.length === 0) {
+          const emptyTr = document.createElement("tr");
+          emptyTr.className = "empty-ledger-row";
+          const emptyTd = document.createElement("td");
+          emptyTd.colSpan = 7;
+          emptyTd.textContent = "No recommendations match this filter.";
+          emptyTr.appendChild(emptyTd);
+          el.ledgerTbody.appendChild(emptyTr);
+          return;
+        }
+
+        filtered.forEach((rec) => {
+          const isChecked = state.selectedIds.has(rec.rec_id);
+          const tr = document.createElement("tr");
+          if (!isChecked) tr.className = "is-unchecked";
+          tr.title = rec.rationale;
+
+          tr.addEventListener("click", (evt) => {
+            if (evt.target.closest("input[type='checkbox']")) return;
+            toggleRecommendation(rec.rec_id);
+          });
+
+          // 1. Checkbox
+          const tdCheck = document.createElement("td");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.className = "ledger-check";
+          cb.checked = isChecked;
+          cb.setAttribute("aria-label", "Toggle " + rec.title + " for " + rec.resource_id);
+          cb.addEventListener("change", () => toggleRecommendation(rec.rec_id));
+          tdCheck.appendChild(cb);
+
+          // 2. Resource ID
+          const tdRes = document.createElement("td");
+          const resName = document.createElement("div");
+          resName.className = "res-name";
+          resName.textContent = rec.resource_id;
+          const resSub = document.createElement("div");
+          resSub.className = "res-sub";
+          resSub.textContent = rec.service + " · " + rec.region;
+          tdRes.append(resName, resSub);
+
+          // 3. Action Type
+          const tdAction = document.createElement("td");
+          const [lbl, cls] = actionMeta(rec.category);
+          const actSpan = document.createElement("span");
+          actSpan.className = cls;
+          actSpan.textContent = lbl;
+          tdAction.appendChild(actSpan);
+
+          // 4. Current Tier -> Recommended Tier
+          const tdTier = document.createElement("td");
+          tdTier.className = "tier-transition";
+          const curSpan = document.createElement("span");
+          curSpan.textContent = rec.current_instance_type;
+          const arr = document.createElement("span");
+          arr.className = "tier-arrow";
+          arr.textContent = "→";
+          const recSpan = document.createElement("span");
+          recSpan.textContent = rec.recommended_instance_type;
+          recSpan.style.color = "var(--ink-primary)";
+          tdTier.append(curSpan, arr, recSpan);
+
+          // 5. Utilization (p95 CPU / Mem)
+          const tdUtil = document.createElement("td");
+          tdUtil.className = "num-col mono";
+          tdUtil.style.fontSize = "12px";
+          tdUtil.style.color = "var(--ink-muted)";
+          tdUtil.textContent =
+            rec.p95_cpu_pct.toFixed(1) + "% / " + rec.p95_mem_pct.toFixed(1) + "%";
+
+          // 6. SLA Impact
+          const tdSla = document.createElement("td");
+          tdSla.className = "num-col mono";
+          tdSla.style.fontSize = "12px";
+          tdSla.style.color = "var(--ink-muted)";
+          tdSla.textContent = "-" + Number(rec.sla_risk_penalty).toFixed(1) + " pts";
+
+          // 7. Monthly / Annual Savings
+          const tdSavings = document.createElement("td");
+          tdSavings.className = "num-col";
+          const moDiv = document.createElement("div");
+          moDiv.className = "savings-monthly";
+          moDiv.textContent = "+" + fmtMoney(rec.monthly_savings_usd) + "/mo";
+          const yrDiv = document.createElement("div");
+          yrDiv.className = "savings-annual";
+          yrDiv.textContent = "+" + fmtMoney(rec.annual_savings_usd) + "/yr";
+          tdSavings.append(moDiv, yrDiv);
+
+          tr.append(tdCheck, tdRes, tdAction, tdTier, tdUtil, tdSla, tdSavings);
+          el.ledgerTbody.appendChild(tr);
+        });
+      }
+
+      async function refreshAudit() {
+        try {
+          const resp = await fetch("/v1/audit?limit=15");
+          if (!resp.ok) return;
+          const data = await resp.json();
+
+          const statusWord = data.chain_valid ? "Verified" : "Tampered";
+          el.auditBadgeState.textContent = "[" + statusWord + " · " + data.total_entries + "]";
+          el.auditBadgeState.className = data.chain_valid
+            ? "audit-state-verified"
+            : "audit-state-tampered";
+
+          el.drawerChainSummary.textContent =
+            "SHA-256 SQLite Ledger · " + statusWord + " (" +
+            data.verified_entries + "/" + data.total_entries + " entries)";
+
+          el.drawerBody.innerHTML = "";
+          if (!data.entries || data.entries.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "drawer-empty";
+            empty.textContent =
+              "No simulations logged yet. Toggle any recommendation row to append a SHA-256 hash-chained entry.";
+            el.drawerBody.appendChild(empty);
+            return;
+          }
+
+          data.entries.forEach((entry) => {
+            const row = document.createElement("div");
+            row.className = "audit-entry";
+
+            const top = document.createElement("div");
+            top.className = "audit-entry-top";
+            const idLbl = document.createElement("span");
+            idLbl.className = "mono";
+            idLbl.style.fontWeight = "600";
+            idLbl.textContent = "#" + entry.id + " · " + entry.source;
+            const savLbl = document.createElement("span");
+            savLbl.className = "mono";
+            savLbl.style.color = "var(--accent-savings)";
+            savLbl.style.fontWeight = "600";
+            savLbl.textContent = "+" + fmtMoney(entry.annual_savings_usd) + "/yr";
+            top.append(idLbl, savLbl);
+
+            const meta = document.createElement("div");
+            meta.className = "audit-entry-meta";
+            meta.textContent =
+              entry.selected_rec_ids.length + " actions · " +
+              entry.savings_pct.toFixed(1) + "% reduction · SLA " +
+              entry.sla_headroom_score + "% · " + entry.created_at;
+
+            const hash = document.createElement("div");
+            hash.className = "audit-hash";
+            hash.textContent =
+              "hash: " + entry.entry_hash + "\nprev: " + entry.prev_hash;
+
+            row.append(top, meta, hash);
+            el.drawerBody.appendChild(row);
+          });
+        } catch (err) {
+          console.error("Audit load error:", err);
+        }
+      }
+
+      function computeSimBlend() {
+        const data = state.timeline;
+        if (!state.animFromOpt || state.animFromOpt.length !== data.length) {
+          return data.map((d) => d.optimized_usd);
+        }
+        const elapsed = performance.now() - state.animStartTime;
+        const duration = 240;
+        if (elapsed >= duration) {
+          state.animFromOpt = null;
+          return data.map((d) => d.optimized_usd);
+        }
+        const t = 1 - Math.pow(1 - elapsed / duration, 3);
+        return data.map((d, i) => state.animFromOpt[i] + (d.optimized_usd - state.animFromOpt[i]) * t);
+      }
+
+      function drawChart() {
+        const canvas = el.canvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const pad = { top: 14, right: 12, bottom: 28, left: 52 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const data = state.timeline;
+        if (!data || data.length === 0) return;
+
+        const simSeries = computeSimBlend();
+
+        let maxVal = 0;
+        for (let i = 0; i < data.length; i++) {
+          const d = data[i];
+          if (d.actual_usd > maxVal) maxVal = d.actual_usd;
+          if (d.band_upper_95_usd > maxVal) maxVal = d.band_upper_95_usd;
+          if (simSeries[i] > maxVal) maxVal = simSeries[i];
+        }
+
+        // Round Y-axis ceiling to clean $5/hr increments
+        const stepUnit = maxVal > 35 ? 10 : 5;
+        const yMax = Math.max(15, Math.ceil((maxVal * 1.1) / stepUnit) * stepUnit);
+        const xFor = (i) => pad.left + (i / Math.max(1, data.length - 1)) * plotW;
+        const yFor = (v) => pad.top + plotH - (v / yMax) * plotH;
+
+        // Horizontal dotted gridlines ($0, $5, $10, $15...)
+        ctx.font = "11px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "#71717A";
+        ctx.strokeStyle = "#E5E7EB";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 3]);
+        for (let val = 0; val <= yMax; val += stepUnit) {
+          const y = Math.round(yFor(val)) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(W - pad.right, y);
+          ctx.stroke();
+
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText("$" + val + (val === yMax ? "/hr" : ""), pad.left - 8, y);
+        }
+        ctx.setLineDash([]);
+
+        // X-axis date ticks
+        ctx.fillStyle = "#71717A";
+        ctx.textBaseline = "top";
+        const tickCount = 6;
+        for (let t = 0; t <= tickCount; t++) {
+          const idx = Math.min(data.length - 1, Math.round((t / tickCount) * (data.length - 1)));
+          const x = xFor(idx);
+          ctx.textAlign = t === 0 ? "left" : t === tickCount ? "right" : "center";
+          ctx.fillText(fmtChartDate(data[idx].timestamp), x, H - pad.bottom + 8);
+        }
+
+        // 95% confidence band (#F4F4F5)
+        ctx.beginPath();
+        for (let i = 0; i < data.length; i++) {
+          const x = xFor(i);
+          const y = yFor(data[i].band_upper_95_usd);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = data.length - 1; i >= 0; i--) {
+          ctx.lineTo(xFor(i), yFor(data[i].band_lower_95_usd));
+        }
+        ctx.closePath();
+        ctx.fillStyle = "#F4F4F5";
+        ctx.fill();
+
+        // Sharp #DC2626 vertical highlight band for anomaly windows
+        const colW = Math.max(2, plotW / Math.max(1, data.length - 1) + 0.6);
+        for (let i = 0; i < data.length; i++) {
+          if (data[i].is_anomaly) {
+            const x = xFor(i);
+            ctx.fillStyle = "rgba(220, 38, 38, 0.09)";
+            ctx.fillRect(x - colW * 0.5, pad.top, colW, plotH);
+          }
+        }
+
+        // Seasonal baseline reference when anomalies cause divergence
+        let hasAnyAnomaly = false;
+        for (let i = 0; i < data.length; i++) {
+          if (data[i].is_anomaly) {
+            hasAnyAnomaly = true;
+            break;
+          }
+        }
+        if (hasAnyAnomaly) {
+          ctx.beginPath();
+          ctx.setLineDash([3, 3]);
+          for (let i = 0; i < data.length; i++) {
+            const x = xFor(i);
+            const y = yFor(data[i].baseline_usd);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "#A1A1AA";
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Simulated spend (#047857)
+        ctx.beginPath();
+        ctx.setLineDash([5, 3]);
+        for (let i = 0; i < data.length; i++) {
+          const x = xFor(i);
+          const y = yFor(simSeries[i]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "#047857";
+        ctx.lineWidth = 1.75;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Baseline / Actual spend (#18181B, crimson segments on anomaly)
+        ctx.lineWidth = 1.75;
+        for (let i = 1; i < data.length; i++) {
+          const prev = data[i - 1];
+          const curr = data[i];
+          ctx.beginPath();
+          ctx.moveTo(xFor(i - 1), yFor(prev.actual_usd));
+          ctx.lineTo(xFor(i), yFor(curr.actual_usd));
+          ctx.strokeStyle = curr.is_anomaly || prev.is_anomaly ? "#DC2626" : "#18181B";
+          ctx.stroke();
+        }
+
+        // Anomaly spike markers
+        for (let i = 0; i < data.length; i++) {
+          if (data[i].is_anomaly) {
+            ctx.beginPath();
+            ctx.arc(xFor(i), yFor(data[i].actual_usd), 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#DC2626";
+            ctx.fill();
+          }
+        }
+
+        // Crosshair & active marker
+        if (state.hoverIndex >= 0 && state.hoverIndex < data.length) {
+          const idx = state.hoverIndex;
+          const d = data[idx];
+          const hx = xFor(idx);
+
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.top);
+          ctx.lineTo(hx, H - pad.bottom);
+          ctx.strokeStyle = "#A1A1AA";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(hx, yFor(simSeries[idx]), 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#047857";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(hx, yFor(d.actual_usd), 4, 0, Math.PI * 2);
+          ctx.fillStyle = d.is_anomaly ? "#DC2626" : "#18181B";
+          ctx.fill();
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        if (state.animFromOpt) {
+          state.animFrameId = requestAnimationFrame(drawChart);
+        }
+      }
+
+      function triggerChartAnimation(previousOptValues) {
+        if (state.animFrameId) {
+          cancelAnimationFrame(state.animFrameId);
+        }
+        state.animFromOpt = previousOptValues;
+        state.animStartTime = performance.now();
+        state.animFrameId = requestAnimationFrame(drawChart);
+      }
+
+      function attachChartEvents() {
+        el.canvas.addEventListener("mousemove", (evt) => {
+          const data = state.timeline;
+          if (!data || data.length === 0) return;
+
+          const rect = el.canvas.getBoundingClientRect();
+          const padLeft = 52;
+          const padRight = 12;
+          const plotW = Math.max(1, rect.width - padLeft - padRight);
+          const relX = evt.clientX - rect.left - padLeft;
+          const ratio = Math.max(0, Math.min(1, relX / plotW));
+          const idx = Math.round(ratio * (data.length - 1));
+          state.hoverIndex = idx;
+          if (!state.animFromOpt) drawChart();
+
+          const d = data[idx];
+          const deltaOpt = d.optimized_usd - d.actual_usd;
+          const deltaSign = deltaOpt <= 0 ? "-" : "+";
+          const deltaColor = d.is_anomaly ? "#FCA5A5" : "#6EE7B7";
+          const spikeDelta = d.actual_usd - d.baseline_usd;
+
+          el.tooltip.style.display = "block";
+          el.tooltip.innerHTML =
+            "<div class='tooltip-ts'>" + d.timestamp + "</div>" +
+            "<div class='tooltip-row'><span class='tooltip-lbl'>Baseline</span><span class='mono'>" + fmtMoney(d.baseline_usd) + "/hr</span></div>" +
+            "<div class='tooltip-row'><span class='tooltip-lbl'>Actual</span><span class='mono'>" + fmtMoney(d.actual_usd) + "/hr</span></div>" +
+            "<div class='tooltip-row'><span class='tooltip-lbl'>Optimized</span><span class='mono' style='color:#6EE7B7;'>" + fmtMoney(d.optimized_usd) + "/hr</span></div>" +
+            "<div class='tooltip-row'><span class='tooltip-lbl'>" + (d.is_anomaly ? "Anomaly Delta" : "Savings Delta") + "</span>" +
+            "<span class='mono' style='color:" + deltaColor + ";'>" +
+            (d.is_anomaly
+              ? "+" + fmtMoney(spikeDelta) + "/hr (Z=" + d.modified_z + ")"
+              : deltaSign + fmtMoney(Math.abs(deltaOpt)) + "/hr") +
+            "</span></div>";
+
+          const cursorX = evt.clientX - rect.left;
+          const tooltipX = cursorX + 240 > rect.width ? cursorX - 236 : cursorX + 14;
+          el.tooltip.style.left = Math.max(8, tooltipX) + "px";
+          el.tooltip.style.top = "12px";
+        });
+
+        el.canvas.addEventListener("mouseleave", () => {
+          state.hoverIndex = -1;
+          el.tooltip.style.display = "none";
+          if (!state.animFromOpt) drawChart();
+        });
+
+        window.addEventListener("resize", drawChart);
+      }
+
+      function applyAnalyzePayload(data) {
+        state.source = data.source;
+        state.resourceCount = data.telemetry_stats.resource_count;
+        state.hourCount = data.telemetry_stats.hour_count;
+        state.timeline = data.hourly_timeline || [];
+        state.recommendations = data.recommendations || [];
+        state.selectedIds = new Set(data.selected_rec_ids || []);
+        state.animFromOpt = null;
+
+        el.sourceIndicator.textContent = data.source;
+        el.forecastReadout.textContent =
+          "30d Forecast: " + fmtMoney(data.forecast.projected_total_usd) +
+          " (95% CI " + fmtMoney(data.forecast.lower_95_total_usd) +
+          " – " + fmtMoney(data.forecast.upper_95_total_usd) + ")";
+
+        updateMetrics(
+          data.kpis,
+          data.kpis.active_anomaly_count,
+          data.kpis.total_anomaly_excess_usd
+        );
+        renderAnomalies(data.critical_anomalies);
+        renderLedger();
+        drawChart();
+      }
+
+      async function loadScenario(presetName) {
+        showError(null);
+        state.preset = presetName;
+        state.csvText = null;
+        setDatasetTab(presetName);
+
+        const resp = await fetch("/v1/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ preset: presetName }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          showError(data.detail || "Failed to analyze scenario telemetry.");
+          return;
+        }
+        applyAnalyzePayload(data);
+      }
+
+      async function uploadCsvFile(file) {
+        showError(null);
+        const text = await file.text();
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const resp = await fetch("/v1/analyze", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          showError(data.detail || "Invalid CUR CSV file.");
+          return;
+        }
+        state.csvText = text;
+        setDatasetTab("");
+        applyAnalyzePayload(data);
+      }
+
+      async function runSimulation() {
+        showError(null);
+        const prevOptSeries = state.timeline.map((pt) => pt.optimized_usd);
+
+        const resp = await fetch("/v1/simulate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            preset: state.preset,
+            csv_text: state.csvText,
+            selected_rec_ids: Array.from(state.selectedIds),
+            source: state.source,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          showError(data.detail || "Simulation request failed.");
+          return;
+        }
+
+        const curveMap = new Map(data.hourly_curve.map((pt) => [pt.timestamp, pt.optimized_usd]));
+        state.timeline = state.timeline.map((pt) => ({
+          ...pt,
+          optimized_usd: curveMap.has(pt.timestamp) ? curveMap.get(pt.timestamp) : pt.optimized_usd,
+        }));
+
+        updateMetrics(data.kpis);
+        renderLedger();
+        triggerChartAnimation(prevOptSeries);
+        refreshAudit();
+      }
+
+      // Wire events
+      document.querySelectorAll(".nav-tab[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => loadScenario(btn.dataset.preset));
+      });
+
+      document.querySelectorAll(".filter-tab[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => setFilterTab(btn.dataset.filter));
+      });
+
+      el.csvInput.addEventListener("change", (evt) => {
+        const file = evt.target.files && evt.target.files[0];
+        if (file) uploadCsvFile(file);
+        evt.target.value = "";
+      });
+
+      document.getElementById("btn-select-all").addEventListener("click", () => {
+        state.selectedIds = new Set(state.recommendations.map((r) => r.rec_id));
+        runSimulation();
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state.selectedIds = new Set();
+        runSimulation();
+      });
+
+      el.openAuditBtn.addEventListener("click", () => {
+        refreshAudit();
+        el.auditDrawer.showModal();
+      });
+
+      el.closeAuditBtn.addEventListener("click", () => {
+        el.auditDrawer.close();
+      });
+
+      el.auditDrawer.addEventListener("click", (evt) => {
+        if (evt.target === el.auditDrawer) {
+          el.auditDrawer.close();
+        }
+      });
+
+      attachChartEvents();
+      loadScenario("enterprise_saas");
+      refreshAudit();
+    })();
+  </script>
+</body>
+</html>
