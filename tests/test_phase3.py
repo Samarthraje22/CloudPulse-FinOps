@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import time
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -17,20 +18,29 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
 class TestDeploymentAndBundleGate:
-    def test_vercel_json_valid_and_routes_to_api_index(self) -> None:
+    def test_vercel_json_valid_and_routes_to_root_index(self) -> None:
         vercel_path = ROOT_DIR / "vercel.json"
         assert vercel_path.exists()
         cfg = json.loads(vercel_path.read_text(encoding="utf-8"))
 
         assert "builds" not in cfg
-        assert cfg["rewrites"] == [{"source": "/(.*)", "destination": "/api/index"}]
+        assert cfg["rewrites"] == [{"source": "/(.*)", "destination": "/index.py"}]
+        assert not (ROOT_DIR / "api" / "index.py").exists()
 
-        # Verify both api/index.py and root index.py expose the exact same FastAPI app
-        from api.index import app as api_app
+        # Verify root index.py prepends ROOT to sys.path and exposes the exact FastAPI app
+        index_src = (ROOT_DIR / "index.py").read_text(encoding="utf-8")
+        assert "sys.path.insert" in index_src
         from index import app as root_app
 
-        assert api_app is app
         assert root_app is app
+
+    def test_pyproject_toml_declares_runtime_dependencies(self) -> None:
+        pyproject_path = ROOT_DIR / "pyproject.toml"
+        assert pyproject_path.exists()
+        data = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
+        deps = [d.lower() for d in data["project"]["dependencies"]]
+        assert set(deps) == {"fastapi", "uvicorn", "numpy", "python-multipart"}
+        assert data["tool"]["pytest"]["ini_options"]["testpaths"] == ["tests"]
 
     def test_requirements_txt_excludes_heavy_ml_packages(self) -> None:
         reqs_path = ROOT_DIR / "requirements.txt"
